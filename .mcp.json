@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "xstate-analyser": {
+      "command": "node",
+      "args": ["./dist/index.js"]
+    }
+  }
+}
