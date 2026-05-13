@@ -3,6 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "bin": {
+    "xstate-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -12,6 +21,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "chokidar": "^4.0.3",
+    "fast-glob": "^3.3.3",
     "ts-morph": "^24.0.0",
     "xstate": "^5.30.0",
     "zod": "^3.24.1"

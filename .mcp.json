@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "xstate-analyser": {
+    "xstate-mcp": {
       "command": "node",
       "args": ["./dist/index.js"]
     }

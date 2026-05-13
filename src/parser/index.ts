@@ -20,8 +20,17 @@ import {
 } from '../types.js'
 
 const project = new Project({
-  tsConfigFilePath: path.join(process.cwd(), 'tsconfig.json'),
-  skipAddingFilesFromTsConfig: false,
+  compilerOptions: {
+    target: 99, // ESNext
+    module: 99, // ESNext
+    moduleResolution: 2, // Node
+    allowJs: true,
+    esModuleInterop: true,
+    allowSyntheticDefaultImports: true,
+    strict: false,
+    skipLibCheck: true,
+  },
+  skipAddingFilesFromTsConfig: true,
 })
 
 export async function parseMachines(filePath: string): Promise<MachineGraph[]> {
