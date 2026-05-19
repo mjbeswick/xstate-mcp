@@ -47,4 +47,32 @@ describe('parseMachines', () => {
     expect(graph.states.get('form.editing')?.transitions[0]?.target).toBe('form.review')
     expect(graph.actions.has('saveDraft')).toBe(true)
   })
+
+  it('collects implementations from createMachine options', async () => {
+    const graph = await parseMachine(fixture('complex.machine.ts'))
+
+    expect(graph.definedActions.has('setUser')).toBe(true)
+    expect(graph.definedActions.has('appendItems')).toBe(true)
+    expect(graph.definedGuards.has('isValidCredentials')).toBe(true)
+    expect(graph.definedActors.has('verifyCredentials')).toBe(true)
+  })
+
+  it('parses invoke completion transitions', async () => {
+    const graph = await parseMachine(fixture('complex.machine.ts'))
+
+    expect(graph.states.get('loading')?.transitions).toContainEqual({
+      event: 'onDone',
+      target: 'dashboard',
+      guards: [],
+      actions: ['setItems'],
+      description: undefined,
+    })
+    expect(graph.states.get('auth.verifying')?.transitions).toContainEqual({
+      event: 'onError',
+      target: 'auth.error',
+      guards: [],
+      actions: ['setError'],
+      description: undefined,
+    })
+  })
 })

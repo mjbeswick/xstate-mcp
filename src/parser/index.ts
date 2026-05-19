@@ -134,9 +134,13 @@ function buildGraph(
   }
 
   const setupObject = resolveSetupObject(call)
+  const machineOptionsObject = resolveToObjectLiteral(getExpressionArgument(call, 1))
   collectDefinitions(setupObject, 'guards', graph.definedGuards)
   collectDefinitions(setupObject, 'actions', graph.definedActions)
   collectDefinitions(setupObject, 'actors', graph.definedActors)
+  collectDefinitions(machineOptionsObject, 'guards', graph.definedGuards)
+  collectDefinitions(machineOptionsObject, 'actions', graph.definedActions)
+  collectDefinitions(machineOptionsObject, 'actors', graph.definedActors)
 
   const statesObject = getObjectProperty(configObject, 'states')
   if (!statesObject) {
@@ -292,6 +296,50 @@ function parseTransitions(
   if (onError) {
     node.transitions.push(...normalizeTransitions(onError, 'onError', node.id, node.parent, graph))
   }
+
+  const invoke = getPropertyValue(configObject, 'invoke')
+  if (invoke) {
+    node.transitions.push(...extractInvokeTransitions(invoke, node.id, node.parent, graph))
+  }
+}
+
+function extractInvokeTransitions(
+  expression: Expression,
+  stateId: string,
+  parentId: string | null,
+  graph: MachineGraph,
+): Transition[] {
+  const value = resolveExpression(expression)
+  if (!value) {
+    return []
+  }
+
+  if (Node.isArrayLiteralExpression(value)) {
+    return value.getElements().flatMap((element) => {
+      if (!Node.isExpression(element)) {
+        return []
+      }
+
+      return extractInvokeTransitions(element, stateId, parentId, graph)
+    })
+  }
+
+  if (!Node.isObjectLiteralExpression(value)) {
+    return []
+  }
+
+  const transitions: Transition[] = []
+  const onDone = getPropertyValue(value, 'onDone')
+  if (onDone) {
+    transitions.push(...normalizeTransitions(onDone, 'onDone', stateId, parentId, graph))
+  }
+
+  const onError = getPropertyValue(value, 'onError')
+  if (onError) {
+    transitions.push(...normalizeTransitions(onError, 'onError', stateId, parentId, graph))
+  }
+
+  return transitions
 }
 
 function normalizeTransitions(
